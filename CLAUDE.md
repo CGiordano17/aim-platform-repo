@@ -80,9 +80,18 @@ points to it anymore.
 
 **Not built:** a metrics-sync vendor connector for Integrations (blocked on
 that vendor decision — separate from notification delivery, which is done)
-and **deep integrations** (Tier 3, phase 7), which depends on it. Also:
-nothing here has been deployed to a live Vercel/Supabase project or tested
-in a browser — only `npm run build`/`typecheck`/`lint`.
+and **deep integrations** (Tier 3, phase 7), which depends on it.
+
+**Deployed and live (2026-11-02):** a real Vercel project + Supabase project
+exist, all 5 migrations are applied, the 19-goal ROI content and 37
+assessment questions are seeded, Email auth is confirmed working end to
+end (signup → confirm → login), and the first superadmin account exists.
+On any fresh project, the first account always lands as `viewer` (the
+`handle_new_user()` trigger never trusts a client-supplied role) — bootstrap
+it once via `update public.profiles set role = 'superadmin' where email =
+'...';` in the SQL Editor, then promote everyone else from the Teams tab.
+Not yet connected: Microsoft OAuth, enterprise SSO, Slack/Teams
+notification credentials — all optional, the app runs fully without them.
 
 `prototype/App.jsx` (moved from the old `app/App.jsx` — Next.js's App Router
 needed that path) is the **original browser-only artifact prototype**:
@@ -134,3 +143,40 @@ survives enterprise firewall/egress policy.
 user's request. Check `README.md`'s "Next steps" section for the current
 actual state before assuming a phase is or isn't done — don't rely on PRD
 §6.3's checkbox order alone, since it no longer matches execution order.
+
+## Working process for any Claude session in this repo
+
+This project has been built conversationally, session by session — the
+discipline below is what's kept that from degrading into unmaintainable
+guesswork as it scaled. It's not optional ceremony; skipping any one of
+these is how a fast-moving AI-paired codebase quietly rots.
+
+- **Docs are this project's actual memory, not paperwork.** A session has
+  no memory of its own once it ends — `docs/PRD-Engineering-Framework.md`
+  and the `aim-platform` skill's `references/*.md` are what a *future*
+  session (or a different AI, or a human) reads instead of re-deriving or
+  silently contradicting a decision already made. Update them as part of
+  the feature, not after. `data-models.md` drifted out of sync once this
+  session (Nudges/Integrations marked "not yet built" long after they
+  shipped) — that's the cost of treating docs as optional.
+- **Verify mechanically, never just visually.** Run `npm run
+  build`/`typecheck`/`lint` after every change — "looks right" and "is
+  right" are different claims. When a feature can be browser-tested
+  (via a throwaway harness route + Playwright, as the three.js work was —
+  see `references/design-system.md`), do that before calling it done;
+  code review alone missed real bugs here (a CSS painting-order issue, a
+  `@react-three/drei` unmount bug) that only showed up under an actual
+  render and a real mount/unmount cycle.
+- **No fake/theater code.** An honest empty state, an explicit "not built
+  yet, here's why," or a working 2D/CSS fallback beats a button that looks
+  functional but isn't. This governed the Integrations tab (empty
+  `CONNECTOR_REGISTRY` shown honestly, not faked), the token-encryption
+  columns (`0003_integrations_registry.sql`'s comments say plainly they're
+  not encrypted yet), and every WebGL scene's fallback.
+- **Security stays non-negotiable at every speed.** Service-role keys and
+  access tokens never get written into a committed file. RLS policies do
+  real work, not decorative work. A role is never trusted from the client
+  — see `handle_new_user()`'s hardcoded `'viewer'` default above.
+- **Small, verifiable increments.** One feature, one commit, build/lint
+  clean first — not a giant unreviewed diff. Easy to bisect, easy to roll
+  back, easy for the next session to trust.
