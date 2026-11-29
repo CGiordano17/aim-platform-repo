@@ -40,13 +40,19 @@ into the PRD.
 - [ ] **(Added 2026-11-29, from §2.5)** Is Pathway → program-type routing
       fully automatic, or does a human confirm it before an Intervention
       gets created?
-- [ ] **(Added 2026-11-29, from §2.5)** Does Essentials-measures-Adoption /
-      Role-Based-measures-ROI become an enforced schema field, or stay a
-      UI/admin convention?
 - [ ] **(Added 2026-11-29, from §2.5)** Does the individual →
       functional/departmental → organizational ROI scope become an
       explicit tracked field, or stay a Dashboard-level interpretation of
       Workflow adoption %?
+- [ ] **(Added 2026-11-29, from §2.5)** How do Role-Based's "purposeful
+      questions" get scoped to a specific workflow — a new
+      `linkedWorkflowId`/`linkedGoalId` on `Question`, or a naming
+      convention on `dimension`? How is "enrolled in this Role-Based
+      program" tracked, so only the right respondents get asked?
+- [ ] **(Added 2026-11-29, from §2.5)** Does Role-Based's pre/post
+      comparison ride on the existing org-wide Take Assessment cycle, or
+      does each Role-Based program get its own cycle keyed to enrollment
+      date?
 
 **When one of these gets resolved:** update this list (checked off, with
 the decision noted) *and* the corresponding item in

@@ -117,20 +117,22 @@ Readiness (§2.2) doesn't just score people — its Pathway output is the entry 
 
 | Pathway | Entry point | What happens there |
 |---|---|---|
-| AI Enabled | **Essentials** | Baseline `training_moment` / `casual_collision` programs. Measures **Adoption** — did the org start using AI at all — not which workflow or how much it's worth. A starting point, not a destination. |
-| AI Augmented / AI Superpowered | **Role-Based** (direct entry, skipping Essentials) | `role_based_training` programs. Augments a specific high-value Workflow (§2.3). Measures **ROI**, not adoption — this is where the platform's actual ROI gets created. |
+| AI Enabled | **Essentials** | Baseline `training_moment` / `casual_collision` programs. Measures **Adoption** via the same behavioral Take Assessment questions (Trust/Willingness/Preparedness) used everywhere else — not a different or simpler instrument. A starting point, not a destination. |
+| AI Augmented / AI Superpowered | **Role-Based** (direct entry, skipping Essentials) | `role_based_training` programs. Augments a specific high-value Workflow (§2.3). Keeps the same behavioral questions **and** adds purposeful questions targeting that specific workflow — the **ROI** signal is measured change in those targeted questions, ideally the existing pre/post cycle already built into Take Assessment, just scoped to a workflow instead of the whole org. |
+
+**One instrument throughout, not two.** Adoption and ROI aren't different measurement mechanisms — both are read off the same Take Assessment question engine. Role-Based doesn't switch metrics, it adds scope: purposeful, workflow-targeted questions layered on top of the standard battery. This is a concrete schema gap, not just a conceptual one: `Question` (§4) has no field to scope a question to a specific Workflow or Goal today, only a free-text `dimension` resolved by keyword match — adding a `linkedWorkflowId`/`linkedGoalId` to `Question`, plus a way to know which respondents are enrolled in which Role-Based program, is what this needs.
 
 **Essentials graduates into Role-Based — it is a pipeline stage, not a parallel track.** Someone who starts in Essentials because of a low Pathway score is expected to graduate into Role-Based once ready; someone who scores Augmented/Superpowered skips Essentials entirely. Every Transformation Goal and every Intervention this platform runs exists in service of one outcome: getting someone into a Role-Based program augmenting a real workflow. A feature that doesn't serve that is probably out of scope for this model.
 
-**Transformation Goals customize both program types**, not just Role-Based: a Goal's category/statement shapes what an Essentials program's adoption target actually is, and which high-value workflow a Role-Based program augments.
+**Transformation Goals customize both program types**, not just Role-Based: a Goal's category/statement shapes what an Essentials program's adoption target actually is, and which high-value workflow — and which purposeful questions — a Role-Based program targets.
 
 **ROI scope widens as the augmented workflow spreads** — individual → functional/departmental → organizational — tracking the same progression as the Workflow lifecycle (§2.3) itself: `Piloting` usage is narrow, `Standard` means it crossed the adoption threshold org-wide. This is currently an interpretation of Workflow adoption %, not a separate tracked field — see §7 for whether it should become one.
 
 **Sustainment Sessions run after Role-Based, organization-wide — deliberately not nested inside Essentials.** `sustainment_session` is a real `Intervention.type` value, but conceptually it belongs to the *Inspire* stage of the First Person Framework (§2.1): peer-to-peer reinforcement once a workflow augmentation is already underway, for the whole org — not a third Essentials activity alongside `training_moment`/`casual_collision`.
 
 **What's real in the schema today vs. what this model needs:**
-- Real: `interventions.type` already includes `role_based_training`; `interventions.linked_workflow_ids` already lets a Role-Based Intervention hold several Workflows.
-- Not real: no `linked_goal_id` on `interventions` (needed for Goal customization of either program type); no field or status tracking "graduated from Essentials into Role-Based"; no automatic Pathway → program-type routing (today a human would read the Dashboard and decide manually); no explicit Adoption-vs-ROI metric-type field; no explicit individual/functional/organizational scope field.
+- Real: `interventions.type` already includes `role_based_training`; `interventions.linked_workflow_ids` already lets a Role-Based Intervention hold several Workflows; the Take Assessment pre/post question-and-scoring engine (§2.2) is real and already does exactly the kind of behavioral measurement this model needs — it just isn't scoped to a specific Workflow/Goal yet.
+- Not real: no `linked_goal_id` on `interventions` (needed for Goal customization of either program type); no field or status tracking "graduated from Essentials into Role-Based"; no automatic Pathway → program-type routing (today a human would read the Dashboard and decide manually); no `linkedWorkflowId`/`linkedGoalId` on `Question` (needed for Role-Based's purposeful, workflow-targeted questions) or a way to know which respondents are enrolled in which Role-Based program; no explicit individual/functional/organizational scope field.
 
 ---
 
@@ -173,6 +175,11 @@ Top-level tabs (peers, not nested):
   phase: 'pre'|'post'|'both', options?: string[], optionScores?: number[],
   scoringPrompt?: string, required: boolean }
 ```
+`dimension` is free-text, resolved by keyword match (§2.2) — real today, and sufficient for the
+org-wide Trust/Willingness/Preparedness battery. §2.5's Role-Based "purposeful questions targeting a
+specific workflow" need more than that: a `linkedWorkflowId`/`linkedGoalId` so a question can be scoped
+to one workflow's augmentation effort rather than matched by keyword, plus a way to know which
+respondents are enrolled in which Role-Based program so the right subset gets asked. Not built — see §7.
 
 ### Respondent
 ```
@@ -368,8 +375,9 @@ Flagged during design but not yet resolved — resolve before building the affec
 - [ ] Role-based edit permissions for Workflows and Transformation Goals tabs (currently only view-access is role-gated in the nav; edit rights within those tabs are undefined).
 - [ ] **(Added 2026-11-29, from §2.5)** How to represent "graduated from Essentials into Role-Based": a status field, a reference from the Role-Based row back to the Essentials row, or something else?
 - [ ] **(Added 2026-11-29, from §2.5)** Is Pathway → program-type routing fully automatic, or does a human (manager/HR admin) confirm it before an Intervention gets created?
-- [ ] **(Added 2026-11-29, from §2.5)** Does the Essentials-measures-Adoption / Role-Based-measures-ROI split become an enforced schema field (e.g. a `metric_type` column), or stay a UI/admin convention that the database doesn't check?
 - [ ] **(Added 2026-11-29, from §2.5)** Does the individual → functional/departmental → organizational ROI scope become an explicit tracked field (on the Goal, the Workflow, or the Intervention), or stay a Dashboard-level interpretation of Workflow adoption %?
+- [ ] **(Added 2026-11-29, from §2.5)** How do Role-Based "purposeful questions" get scoped to a specific workflow — a new `linkedWorkflowId`/`linkedGoalId` on `Question`, or reusing `dimension` with a workflow-specific naming convention? And how is "this respondent is enrolled in this Role-Based program" tracked, so only the right people get asked?
+- [ ] **(Added 2026-11-29, from §2.5)** Does Role-Based's pre/post comparison ride on the existing org-wide Take Assessment pre/post cycle, or does each Role-Based program get its own pre/post cycle keyed to when a person enrolled in it?
 
 ---
 

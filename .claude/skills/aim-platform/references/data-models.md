@@ -20,6 +20,12 @@ prototype only — never carry this forward into the real backend.
   phase: 'pre'|'post'|'both', options?: string[], optionScores?: number[],
   scoringPrompt?: string, required: boolean }
 ```
+`dimension` is free-text, keyword-matched (`canonicalDimensionKey`) — real
+and sufficient for the org-wide Trust/Willingness/Preparedness battery. Not
+sufficient for `references/product-and-framework.md` §2.5's Role-Based
+"purposeful questions targeting a specific workflow" — that needs a
+`linkedWorkflowId`/`linkedGoalId` on `Question` plus program-enrollment
+tracking, neither of which exist. Don't add either speculatively; see §7.
 
 ### Respondent
 ```
