@@ -1,0 +1,272 @@
+<title>AIM Rollup Map</title>
+<style>
+  /* Color: dark HUD palette, lifted directly from the real app's own
+     tailwind.config.ts tokens (src/app/globals.css / PRD §5).
+     Type: Michroma (display), Rajdhani (UI/body), JetBrains Mono (data),
+     matching the app exactly.
+     Layout: vertical spine. Readiness routes by Pathway: low scorers
+     enter Essentials and graduate into Role-Based; high scorers enter
+     Role-Based directly. Role-Based is the terminal, value-creating
+     program (workflow augmentation); Sustainment Sessions follow it,
+     org-wide, deliberately NOT nested inside Essentials. Solid = real in
+     schema today, dashed rose/amber = this flow's relationships that
+     don't exist yet. */
+  :root {
+    --bg: #07090b; --bg2: #030507; --panel: rgba(16,21,26,0.75);
+    --panel-alt: #0a1116; --line: rgba(94,230,255,0.16); --text: #eaf6f8;
+    --sub: #9fb6bc; --muted: #6e8790; --cyan: #5ee6ff; --amber: #f0a94e;
+    --green: #7fe0a0; --violet: #c79ef0; --rose: #f08fb0;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif;
+    padding-block: 40px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  h1 { font-family: 'Michroma', sans-serif; font-size: clamp(20px, 3vw, 27px); font-weight: 400; letter-spacing: 0.01em; margin: 0 0 14px; line-height: 1.3; }
+  .lede { color: var(--sub); font-size: 15px; line-height: 1.6; max-width: 70ch; margin: 0 0 36px; }
+  figure { margin: 0 0 40px; }
+  svg { width: 100%; height: auto; display: block; }
+  figcaption { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 14px; letter-spacing: 0.02em; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 18px 0 40px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; color: var(--sub); }
+  .legend i { width: 10px; height: 10px; display: inline-block; border-radius: 2px; }
+  .legend i.dashnew { background: none; border: 1.5px dashed var(--rose); width: 16px; height: 0; }
+  .walkthrough { display: grid; gap: 22px; }
+  .step { display: grid; grid-template-columns: 28px 1fr; gap: 14px; min-width: 0; }
+  .step .n { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--bg); background: var(--cyan); width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 2px; }
+  .step.isnew .n { background: var(--rose); }
+  .step h2 { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 16px; margin: 0 0 4px; color: var(--text); }
+  .step p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.6; }
+  .step code { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--cyan); background: rgba(94,230,255,0.08); padding: 1px 5px; border-radius: 2px; }
+  .tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; padding: 1px 6px; border-radius: 2px; margin-left: 8px; vertical-align: 1px; }
+  .tag.real { color: var(--green); border: 1px solid var(--green); }
+  .tag.new { color: var(--rose); border: 1px solid var(--rose); }
+  .tag.partial { color: var(--amber); border: 1px solid var(--amber); }
+  @media (max-width: 480px) { .legend { gap: 10px; font-size: 9.5px; } }
+</style>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+
+<div class="wrap">
+  <div class="eyebrow">AIM Platform · Planning-Stage Flow</div>
+  <h1>Essentials feeds Role-Based — it isn't a parallel track</h1>
+  <p class="lede">
+    Low readiness scores enter Essentials first, then graduate into Role-Based. High scores skip straight to
+    Role-Based. Everything is in service of one outcome — workflow augmentation through Role-Based — and
+    Sustainment Sessions run afterward, org-wide, deliberately outside Essentials.
+  </p>
+
+  <figure>
+    <svg viewBox="0 0 1000 810" role="img" aria-label="Flow diagram: Readiness Assessment produces a Pathway that routes low scorers into an Essentials program, which graduates participants into a Role-Based program, while high scorers enter Role-Based directly; Transformation Goals customize both programs' content; Role-Based augments high-value workflows, the platform's terminal goal, whose ROI scope widens from individual to organizational as adoption spreads; Sustainment Sessions follow Role-Based afterward, organization-wide and deliberately not nested inside Essentials; everything converges on the Dashboard.">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+
+      <g font-family="JetBrains Mono, monospace" font-size="11">
+
+        <!-- READINESS ASSESSMENT band -->
+        <text x="40" y="24" fill="var(--violet)" font-size="10" letter-spacing="0.15em">READINESS ASSESSMENT</text>
+
+        <rect x="40" y="36" width="190" height="52" rx="3" fill="var(--panel)" stroke="var(--violet)" stroke-width="1.5"/>
+        <text x="135" y="58" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">Take Assessment</text>
+        <text x="135" y="74" text-anchor="middle" fill="var(--muted)" font-size="8.5">pre / post, per respondent</text>
+
+        <line x1="230" y1="62" x2="266" y2="62" stroke="var(--violet)" stroke-width="1.5" marker-end="url(#arrow)" color="var(--violet)"/>
+
+        <rect x="268" y="36" width="200" height="52" rx="3" fill="var(--panel)" stroke="var(--violet)" stroke-width="1.5"/>
+        <text x="368" y="54" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="600">Respondent scores</text>
+        <text x="368" y="68" text-anchor="middle" fill="var(--muted)" font-size="8">Trust · Willingness · Prep</text>
+        <text x="368" y="80" text-anchor="middle" fill="var(--muted)" font-size="8">(Foundations + Workflow)</text>
+
+        <line x1="470" y1="62" x2="506" y2="62" stroke="var(--violet)" stroke-width="1.5" marker-end="url(#arrow)" color="var(--violet)"/>
+
+        <rect x="508" y="36" width="452" height="76" rx="3" fill="var(--panel)" stroke="var(--violet)" stroke-width="1.5"/>
+        <text x="734" y="56" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">Segment + Pathway</text>
+        <text x="734" y="70" text-anchor="middle" fill="var(--muted)" font-size="8">Rogers curve (laggard → innovator)</text>
+
+        <rect x="524" y="78" width="88" height="22" rx="2" fill="none" stroke="var(--sub)"/>
+        <text x="568" y="92" text-anchor="middle" fill="var(--sub)" font-size="8.5">Enabled</text>
+        <rect x="620" y="78" width="100" height="22" rx="2" fill="none" stroke="var(--amber)"/>
+        <text x="670" y="92" text-anchor="middle" fill="var(--amber)" font-size="8.5">Augmented</text>
+        <rect x="728" y="78" width="112" height="22" rx="2" fill="none" stroke="var(--amber)"/>
+        <text x="784" y="92" text-anchor="middle" fill="var(--amber)" font-size="8.5">Superpowered</text>
+
+        <!-- Pathway segmentation: Enabled -> Essentials (starts low), Augmented/Superpowered -> Role-Based direct (skip Essentials) -->
+        <path d="M 568 100 L 568 130 L 100 130 L 100 208" fill="none" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow)" color="var(--amber)"/>
+        <text x="46" y="124" fill="var(--amber)" font-size="8.5">starts here</text>
+        <path d="M 775 100 L 775 130 L 880 130 L 880 208" fill="none" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow)" color="var(--amber)"/>
+        <text x="820" y="124" fill="var(--amber)" font-size="8.5">skips ahead</text>
+        <text x="300" y="124" fill="var(--muted)" font-size="8" text-anchor="middle">[pathway is real, auto-routing isn't]</text>
+
+        <!-- Use Case + Transformation Goal, centered in the gap, feeding both programs -->
+        <rect x="190" y="148" width="150" height="34" rx="3" fill="none" stroke="var(--sub)" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <text x="265" y="169" text-anchor="middle" fill="var(--sub)" font-size="8.5">Use Case (Goals Wizard)</text>
+        <line x1="340" y1="165" x2="348" y2="165" stroke="var(--sub)" stroke-width="1.2" marker-end="url(#arrow)" color="var(--sub)"/>
+
+        <rect x="350" y="142" width="280" height="48" rx="3" fill="var(--panel)" stroke="var(--cyan)" stroke-width="1.5"/>
+        <text x="490" y="162" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">Transformation Goal</text>
+        <text x="490" y="178" text-anchor="middle" fill="var(--cyan)" font-size="8.5">category × tier — ROI Ladder</text>
+
+        <!-- Goal customizes both program types -->
+        <path d="M 400 190 L 400 198 L 350 198 L 350 206" fill="none" stroke="var(--rose)" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#arrow)" color="var(--rose)"/>
+        <path d="M 580 190 L 580 198 L 650 198 L 650 206" fill="none" stroke="var(--rose)" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#arrow)" color="var(--rose)"/>
+        <text x="500" y="202" fill="var(--rose)" font-size="8" text-anchor="middle">customizes content [no linked_goal_id yet]</text>
+
+        <!-- INTERVENTIONS band -->
+        <rect x="40" y="208" width="430" height="162" rx="3" fill="var(--panel)" stroke="var(--sub)" stroke-width="1.5"/>
+        <text x="255" y="230" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">Essentials</text>
+        <text x="255" y="246" text-anchor="middle" fill="var(--sub)" font-size="9" font-weight="600">measures: Adoption</text>
+        <g font-size="8.5" fill="var(--sub)">
+          <rect x="75" y="260" width="140" height="20" rx="2" fill="none" stroke="var(--muted)"/>
+          <text x="145" y="274" text-anchor="middle">training_moment</text>
+          <rect x="225" y="260" width="140" height="20" rx="2" fill="none" stroke="var(--muted)"/>
+          <text x="295" y="274" text-anchor="middle">casual_collision</text>
+        </g>
+        <text x="255" y="300" text-anchor="middle" fill="var(--muted)" font-size="8">baseline — did the org start using AI at all,</text>
+        <text x="255" y="312" text-anchor="middle" fill="var(--muted)" font-size="8">not which workflow or how much it's worth</text>
+        <text x="255" y="330" text-anchor="middle" fill="var(--text)" font-size="8.5" font-weight="600">a starting point, not a destination</text>
+        <text x="255" y="356" text-anchor="middle" fill="var(--green)" font-size="7.5">type values real <tspan fill="var(--muted)">— sustainment_session moved out, see below</tspan></text>
+
+        <!-- Essentials graduates into Role-Based -->
+        <line x1="470" y1="288" x2="498" y2="288" stroke="var(--rose)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow)" color="var(--rose)"/>
+        <text x="484" y="280" fill="var(--rose)" font-size="7.5" text-anchor="middle">graduates</text>
+        <text x="484" y="300" fill="var(--rose)" font-size="7.5" text-anchor="middle">[new]</text>
+
+        <rect x="500" y="208" width="440" height="162" rx="3" fill="var(--panel)" stroke="var(--amber)" stroke-width="1.5"/>
+        <text x="720" y="230" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">Role-Based</text>
+        <text x="720" y="246" text-anchor="middle" fill="var(--amber)" font-size="9" font-weight="600">augments high-value Workflows</text>
+        <rect x="610" y="260" width="220" height="20" rx="2" fill="none" stroke="var(--amber)"/>
+        <text x="720" y="274" text-anchor="middle" fill="var(--amber)" font-size="8.5">type = role_based_training</text>
+        <text x="720" y="294" text-anchor="middle" fill="var(--text)" font-size="9" font-weight="600">the platform's terminal goal</text>
+        <text x="720" y="310" text-anchor="middle" fill="var(--sub)" font-size="8">→ higher ROI potential, scope widens as the</text>
+        <text x="720" y="322" text-anchor="middle" fill="var(--sub)" font-size="8">workflow spreads: individual → functional/dept → org</text>
+        <text x="720" y="350" text-anchor="middle" fill="var(--green)" font-size="7.5">type + linked_workflow_ids real <tspan fill="var(--muted)">— no linked_goal_id, no UI yet</tspan></text>
+
+        <!-- Role-Based -> Workflows, real -->
+        <line x1="720" y1="370" x2="720" y2="406" stroke="var(--green)" stroke-width="1.5" marker-end="url(#arrow)" color="var(--green)"/>
+        <text x="736" y="392" fill="var(--green)" font-size="9">linked_workflow_ids — real today</text>
+
+        <!-- WORKFLOWS, with scope ladder -->
+        <rect x="500" y="408" width="440" height="168" rx="3" fill="var(--panel)" stroke="var(--amber)" stroke-width="1.5"/>
+        <text x="700" y="432" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">Workflows</text>
+        <text x="700" y="447" text-anchor="middle" fill="var(--muted)" font-size="8.5">one role-based program can hold several</text>
+
+        <g font-size="9" fill="var(--sub)">
+          <rect x="536" y="460" width="64" height="22" rx="2" fill="none" stroke="var(--muted)"/>
+          <text x="568" y="474" text-anchor="middle">Identified</text>
+          <line x1="600" y1="471" x2="614" y2="471" stroke="var(--muted)" marker-end="url(#arrow)" color="var(--muted)"/>
+          <rect x="616" y="460" width="72" height="22" rx="2" fill="none" stroke="var(--muted)"/>
+          <text x="652" y="474" text-anchor="middle">Augmented</text>
+          <line x1="652" y1="482" x2="652" y2="494" stroke="var(--muted)" marker-end="url(#arrow)" color="var(--muted)"/>
+          <rect x="622" y="496" width="60" height="22" rx="2" fill="none" stroke="var(--muted)"/>
+          <text x="652" y="510" text-anchor="middle">Piloting</text>
+          <line x1="652" y1="518" x2="652" y2="530" stroke="var(--muted)" marker-end="url(#arrow)" color="var(--muted)"/>
+          <rect x="622" y="532" width="60" height="22" rx="2" fill="none" stroke="var(--green)"/>
+          <text x="652" y="546" text-anchor="middle" fill="var(--green)">Standard</text>
+        </g>
+
+        <line x1="760" y1="542" x2="760" y2="467" stroke="var(--rose)" stroke-width="1.2" marker-end="url(#arrow)" color="var(--rose)"/>
+        <text x="772" y="546" fill="var(--sub)" font-size="8">Individual</text>
+        <text x="772" y="506" fill="var(--sub)" font-size="8">Functional / Dept</text>
+        <text x="772" y="472" fill="var(--rose)" font-size="8" font-weight="600">Organizational</text>
+        <text x="700" y="564" text-anchor="middle" fill="var(--muted)" font-size="7.5">ROI scope — not a field, an interpretation of adoption %</text>
+
+        <!-- Sustainment Sessions: after Role-Based/Workflows, org-wide, NOT nested in Essentials -->
+        <line x1="720" y1="576" x2="720" y2="596" stroke="var(--rose)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow)" color="var(--rose)"/>
+
+        <rect x="500" y="598" width="440" height="80" rx="3" fill="var(--panel-alt)" stroke="var(--rose)" stroke-width="1.5"/>
+        <text x="720" y="620" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">Sustainment Sessions</text>
+        <text x="720" y="636" text-anchor="middle" fill="var(--rose)" font-size="8.5">organization-wide, after Role-Based</text>
+        <text x="720" y="652" text-anchor="middle" fill="var(--muted)" font-size="8">reinforces adoption once workflow augmentation is underway</text>
+        <text x="720" y="666" text-anchor="middle" fill="var(--muted)" font-size="7.5">deliberately not nested inside Essentials [new placement]</text>
+
+        <!-- convergence to Dashboard -->
+        <line x1="490" y1="190" x2="350" y2="708" stroke="var(--cyan)" stroke-width="1.2" stroke-dasharray="2 2"/>
+        <line x1="255" y1="370" x2="420" y2="708" stroke="var(--sub)" stroke-width="1.2" stroke-dasharray="2 2"/>
+        <line x1="734" y1="112" x2="560" y2="708" stroke="var(--violet)" stroke-width="1.2" stroke-dasharray="2 2"/>
+        <line x1="720" y1="678" x2="690" y2="708" stroke="var(--amber)" stroke-width="1.2" stroke-dasharray="2 2"/>
+
+        <rect x="160" y="710" width="680" height="72" rx="3" fill="var(--panel)" stroke="var(--green)" stroke-width="2"/>
+        <text x="500" y="738" text-anchor="middle" fill="var(--text)" font-size="15" font-weight="700">Dashboard &amp; Reports</text>
+        <text x="500" y="758" text-anchor="middle" fill="var(--muted)" font-size="9.5">org / department / individual rollup — every element above, in one view</text>
+        <text x="500" y="773" text-anchor="middle" fill="var(--muted)" font-size="8.5">readiness pathway mix · adoption rate · ROI by scope · sustainment coverage</text>
+
+      </g>
+    </svg>
+    <figcaption>Solid colored arrows = real links in today's schema. Dashed arrows = relationships this flow needs that don't exist yet (amber = partially real data, new routing; rose = fully new).</figcaption>
+  </figure>
+
+  <div class="legend">
+    <span><i style="background:var(--violet)"></i>Readiness</span>
+    <span><i style="background:var(--cyan)"></i>Transformation Goals</span>
+    <span><i style="background:var(--sub)"></i>Essentials</span>
+    <span><i style="background:var(--amber)"></i>Role-Based / Workflows</span>
+    <span><i style="background:var(--green)"></i>Real today · Rollup</span>
+    <span><i class="dashnew"></i>Planned, not built</span>
+  </div>
+
+  <div class="walkthrough">
+    <div class="step isnew">
+      <div class="n">1</div>
+      <div>
+        <h2>Essentials is a pipeline stage, not a sibling track <span class="tag new">new</span></h2>
+        <p>
+          An earlier version of this diagram showed Essentials and Role-Based as two independent options.
+          That was wrong: an "enabled" respondent starts in Essentials and <em>graduates into</em> Role-Based —
+          it's sequential. An "augmented" or "superpowered" respondent skips Essentials and enters Role-Based
+          directly. There's no "graduated" status anywhere in the schema yet, so this sequencing would need to
+          be tracked somewhere — most naturally as a new status or a second <code>linked_goal_id</code>-style
+          reference on the person's Role-Based Intervention pointing back to which Essentials program (if any)
+          they came from.
+        </p>
+      </div>
+    </div>
+    <div class="step isnew">
+      <div class="n">2</div>
+      <div>
+        <h2>Sustainment Sessions come after, organization-wide — not a third Essentials type <span class="tag new">new</span></h2>
+        <p>
+          <code>sustainment_session</code> is still a real value in <code>interventions.type</code>, but it no
+          longer belongs grouped with <code>training_moment</code>/<code>casual_collision</code> under
+          Essentials in this model — it runs afterward, for the whole organization, reinforcing whatever
+          workflow augmentation Role-Based already drove. The schema doesn't distinguish "runs during
+          Essentials" from "runs after Role-Based, org-wide" today; that's purely a sequencing convention this
+          diagram is proposing, not something the database enforces.
+        </p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">3</div>
+      <div>
+        <h2>Everything terminates at one outcome: workflow augmentation</h2>
+        <p>
+          Essentials, the pathway routing, even the Goal's customization — all of it exists to get someone
+          into a Role-Based program augmenting a real workflow. That's the one place ROI actually gets created;
+          everything upstream is qualification and preparation for it. Worth keeping in mind if a future
+          feature request doesn't obviously serve that — it's probably out of scope for this model.
+        </p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">4</div>
+      <div>
+        <h2>Updated build order</h2>
+        <p>
+          (a) Interventions admin UI — still zero today. (b) <code>linked_goal_id</code> on Interventions, used
+          by both program types. (c) A Pathway → program-type rule — a plain <code>if</code> statement. (d) A
+          way to represent "graduated from Essentials into Role-Based" — likely a reference from the Role-Based
+          row back to the Essentials row the person came from. (e) Move <code>sustainment_session</code>'s
+          intended usage, in whatever admin UI gets built, to run after Role-Based rather than alongside
+          Essentials.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

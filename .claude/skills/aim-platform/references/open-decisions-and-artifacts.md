@@ -34,6 +34,19 @@ into the PRD.
 - [ ] Role-based edit permissions for Workflows and Transformation Goals
       tabs (currently only view-access is role-gated in the nav; edit
       rights within those tabs are undefined).
+- [ ] **(Added 2026-11-29, from §2.5)** How to represent "graduated from
+      Essentials into Role-Based": a status field, a reference from the
+      Role-Based row back to the Essentials row, or something else?
+- [ ] **(Added 2026-11-29, from §2.5)** Is Pathway → program-type routing
+      fully automatic, or does a human confirm it before an Intervention
+      gets created?
+- [ ] **(Added 2026-11-29, from §2.5)** Does Essentials-measures-Adoption /
+      Role-Based-measures-ROI become an enforced schema field, or stay a
+      UI/admin convention?
+- [ ] **(Added 2026-11-29, from §2.5)** Does the individual →
+      functional/departmental → organizational ROI scope become an
+      explicit tracked field, or stay a Dashboard-level interpretation of
+      Workflow adoption %?
 
 **When one of these gets resolved:** update this list (checked off, with
 the decision noted) *and* the corresponding item in
@@ -50,8 +63,9 @@ Prior mockups produced during design exploration (for historical reference
 | `design/archive/design-directions.html` | Three early visual directions (Instrument Panel, Field Notebook, Diffusion Spectrum) |
 | `design/archive/hud-direction.html`, `layout-options.html`, `typography-options.html` | JARVIS/HUD visual refinement — palette, layout skeletons, typography pairings |
 | `design/archive/jarvis-mockup-v2/v3/v4.html`, `jarvis-mockup.html` | Hero visualization evolution: 3D globe → animated Rogers curve → fully interactive per-respondent curve |
-| `design/active/workflows-interventions.html` | Workflow pipeline board + Interventions planner, first pass |
+| `design/active/workflows-interventions.html` | Workflow pipeline board + Interventions planner, first pass — the Interventions half is superseded by `interventions-pathway-flow.html` below |
 | `design/active/goals-wizard.html` | Use case → Transformation Goal statement builder wizard |
+| `design/active/interventions-pathway-flow.html` | Interventions planning model (§2.5): Pathway routes into Essentials vs. Role-Based, Essentials graduates into Role-Based, Role-Based augments Workflows, Sustainment Sessions run after, org-wide |
 | `design/archive/roi-pyramid.html`, `roi-pyramid-v2.html` | Early value-tree/pyramid exploration (superseded — see honesty note in `references/product-and-framework.md` §2.4) |
 | `design/archive/roi-grid-pyramid.html`, `roi-ladder.html`, `design/active/roi-ladder.html` | Final ROI Measurability Ladder — client's real 16+ methods, 4 categories × 4 tiers, goal-statement formatting |
 | `docs/architecture-wireframe.html` | Visual system architecture (built vs. planned layers) |

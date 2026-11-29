@@ -48,6 +48,13 @@ prototype only — never carry this forward into the real backend.
   linkedWorkflowIds: string[], linkedDepartment?, participants: string[],
   status: 'planned'|'completed', facilitator }
 ```
+Real shape in `supabase/migrations/0001_init.sql` — but see
+`references/product-and-framework.md` §2.5 for the planning-stage model
+this only partly supports: `type` already distinguishes
+`role_based_training`, and `linkedWorkflowIds` already lets a Role-Based
+Intervention hold several Workflows, but there's no `linkedGoalId` and no
+field tracking "graduated from Essentials into Role-Based" yet — both are
+open decisions, not settled schema, so don't add either speculatively.
 
 ### TransformationGoal
 ```

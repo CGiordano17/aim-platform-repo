@@ -14,7 +14,7 @@ AIM is a workforce AI-transformation platform built around a human-centered fram
 2. **Workflows** — which specific work tasks are being identified, AI-augmented, piloted, and eventually standardized ("paved").
 3. **Transformation Goals** — the enterprise-level ROI statements everything above ladders up into, each with an explicit measurement mechanism.
 
-These three are peers in the navigation, not nested under one another. Interventions (training, peer pairing, etc.) are the lever used to move people along Readiness and workflows through the pipeline.
+These three are peers in the navigation, not nested under one another. Interventions are the lever that turns Readiness data into action: a respondent's Pathway (§2.2) routes them into an Essentials program or straight into Role-Based, and Role-Based — augmenting a specific high-value workflow — is where the platform's actual ROI gets created (§2.5).
 
 ---
 
@@ -28,8 +28,8 @@ Five stages, each starting with "I": **Identify → Inform → Invest → Inspir
 |---|---|---|
 | Identify | Assess needs, define AI Transformation Goals from use cases | Transformation Goals module, Readiness assessment |
 | Inform | Communicate what the business will do, clearly, without surprise | Workflows (the "action" being taken) |
-| Invest | Personalized, informed enablement of specific people | Readiness, role-based Interventions |
-| Inspire | Peer-to-peer, bottom-up sustainment ("casual collisions") | Interventions |
+| Invest | Personalized, informed enablement of specific people | Readiness-routed Interventions: Essentials (adoption) → Role-Based (ROI) — see §2.5 |
+| Inspire | Peer-to-peer, bottom-up sustainment, organization-wide, after Role-Based | Sustainment Sessions — see §2.5 |
 | Instill | Replace old processes with proven AI-enabled ones — **"pave the walking path"** — and measure it | Workflows (Bank/Scale stage), Nudges, backend integrations |
 
 **AI Transformation Statement recipe** (from the client's source deck, slide 18):
@@ -109,6 +109,29 @@ Population distribution across 5 segments, standard Rogers percentages:
 
 **Goal → evidence convergence (the "pyramid"):** selecting an objective (via a picker of common CLO/CFO/CRO objectives, or free-text matched by Claude) highlights the specific goals that build its evidence case (primary = strong match, secondary = supporting), and those converge visually into a single claim. This is an honest pyramid — it only forms once a claim is chosen — rather than a fake mathematical rollup applied to the whole grid at rest.
 
+### 2.5 Interventions: Readiness-routed, Goal-customized, Role-Based is the destination
+
+**(Added 2026-11-29 — planning-stage model. None of the relationships below exist in the schema yet; Interventions has no admin UI at all today.)** Full diagram: `design/active/interventions-pathway-flow.html`.
+
+Readiness (§2.2) doesn't just score people — its Pathway output is the entry point into Interventions:
+
+| Pathway | Entry point | What happens there |
+|---|---|---|
+| AI Enabled | **Essentials** | Baseline `training_moment` / `casual_collision` programs. Measures **Adoption** — did the org start using AI at all — not which workflow or how much it's worth. A starting point, not a destination. |
+| AI Augmented / AI Superpowered | **Role-Based** (direct entry, skipping Essentials) | `role_based_training` programs. Augments a specific high-value Workflow (§2.3). Measures **ROI**, not adoption — this is where the platform's actual ROI gets created. |
+
+**Essentials graduates into Role-Based — it is a pipeline stage, not a parallel track.** Someone who starts in Essentials because of a low Pathway score is expected to graduate into Role-Based once ready; someone who scores Augmented/Superpowered skips Essentials entirely. Every Transformation Goal and every Intervention this platform runs exists in service of one outcome: getting someone into a Role-Based program augmenting a real workflow. A feature that doesn't serve that is probably out of scope for this model.
+
+**Transformation Goals customize both program types**, not just Role-Based: a Goal's category/statement shapes what an Essentials program's adoption target actually is, and which high-value workflow a Role-Based program augments.
+
+**ROI scope widens as the augmented workflow spreads** — individual → functional/departmental → organizational — tracking the same progression as the Workflow lifecycle (§2.3) itself: `Piloting` usage is narrow, `Standard` means it crossed the adoption threshold org-wide. This is currently an interpretation of Workflow adoption %, not a separate tracked field — see §7 for whether it should become one.
+
+**Sustainment Sessions run after Role-Based, organization-wide — deliberately not nested inside Essentials.** `sustainment_session` is a real `Intervention.type` value, but conceptually it belongs to the *Inspire* stage of the First Person Framework (§2.1): peer-to-peer reinforcement once a workflow augmentation is already underway, for the whole org — not a third Essentials activity alongside `training_moment`/`casual_collision`.
+
+**What's real in the schema today vs. what this model needs:**
+- Real: `interventions.type` already includes `role_based_training`; `interventions.linked_workflow_ids` already lets a Role-Based Intervention hold several Workflows.
+- Not real: no `linked_goal_id` on `interventions` (needed for Goal customization of either program type); no field or status tracking "graduated from Essentials into Role-Based"; no automatic Pathway → program-type routing (today a human would read the Dashboard and decide manually); no explicit Adoption-vs-ROI metric-type field; no explicit individual/functional/organizational scope field.
+
 ---
 
 ## 3. Information Architecture / Navigation
@@ -178,6 +201,13 @@ Top-level tabs (peers, not nested):
   linkedWorkflowIds: string[], linkedDepartment?, participants: string[],
   status: 'planned'|'completed', facilitator }
 ```
+This is the shape in `supabase/migrations/0001_init.sql` today — real, but with no admin UI built
+against it yet. §2.5 describes a planning-stage model (Essentials → Role-Based, Pathway-routed,
+Goal-customized) that this shape only partly supports: `type` already distinguishes
+`role_based_training` from the others, and `linkedWorkflowIds` already lets a Role-Based Intervention
+hold several Workflows — but there's no `linkedGoalId` (for Goal customization of either program type)
+and no field tracking "graduated from Essentials into Role-Based." Don't add either speculatively
+without reading §2.5 and §7 first; the exact shape of the graduation link is still an open decision.
 
 ### TransformationGoal
 ```
@@ -336,6 +366,10 @@ Flagged during design but not yet resolved — resolve before building the affec
 - [x] Real auth approach: **resolved 2026-10-16** — email/password (hashed via Supabase Auth) **and** vendor-agnostic enterprise SSO (`signInWithSSO({ domain })`, resolving to whatever SAML/OIDC IdP each enterprise registers — Okta, Entra ID, OneLogin, etc.), plus Microsoft OAuth as a separate convenience sign-in. Deliberately **no Google** option — explicit client steer that many enterprises avoid it; see §6.3 step 8.
 - [ ] Pyramid/rollup depth: fixed template (Use Case → Functional → Cross-Functional → Enterprise), or fully flexible levels an org defines themselves?
 - [ ] Role-based edit permissions for Workflows and Transformation Goals tabs (currently only view-access is role-gated in the nav; edit rights within those tabs are undefined).
+- [ ] **(Added 2026-11-29, from §2.5)** How to represent "graduated from Essentials into Role-Based": a status field, a reference from the Role-Based row back to the Essentials row, or something else?
+- [ ] **(Added 2026-11-29, from §2.5)** Is Pathway → program-type routing fully automatic, or does a human (manager/HR admin) confirm it before an Intervention gets created?
+- [ ] **(Added 2026-11-29, from §2.5)** Does the Essentials-measures-Adoption / Role-Based-measures-ROI split become an enforced schema field (e.g. a `metric_type` column), or stay a UI/admin convention that the database doesn't check?
+- [ ] **(Added 2026-11-29, from §2.5)** Does the individual → functional/departmental → organizational ROI scope become an explicit tracked field (on the Goal, the Workflow, or the Intervention), or stay a Dashboard-level interpretation of Workflow adoption %?
 
 ---
 
@@ -349,8 +383,9 @@ Prior mockups produced during design exploration (for historical reference — s
 | `design-directions.html` | Three early visual directions (Instrument Panel, Field Notebook, Diffusion Spectrum) |
 | `hud-direction.html`, `layout-options.html`, `typography-options.html` | JARVIS/HUD visual refinement — palette, layout skeletons, typography pairings |
 | `jarvis-mockup-v2/v3/v4.html` | Hero visualization evolution: 3D globe → animated Rogers curve → fully interactive per-respondent curve |
-| `workflows-interventions.html` | Workflow pipeline board + Interventions planner, first pass |
+| `workflows-interventions.html` | Workflow pipeline board + Interventions planner, first pass — the Interventions half is superseded by `interventions-pathway-flow.html` below |
 | `goals-wizard.html` | Use case → Transformation Goal statement builder wizard |
+| `interventions-pathway-flow.html` | Interventions planning model (§2.5): Pathway routes into Essentials vs. Role-Based, Essentials graduates into Role-Based, Role-Based augments Workflows, Sustainment Sessions run after, org-wide |
 | `roi-pyramid.html`, `roi-pyramid-v2.html` | Early value-tree/pyramid exploration (superseded — see honesty note in §2.4) |
 | `roi-grid-pyramid.html`, `roi-ladder.html`, `roi-ladder-v2.html` | Final ROI Measurability Ladder — client's real 16+ methods, 4 categories × 4 tiers, goal-statement formatting |
 

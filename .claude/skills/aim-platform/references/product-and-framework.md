@@ -16,9 +16,11 @@ complementary, **intentionally separate** workstreams:
    above ladders up into, each with an explicit measurement mechanism.
 
 These three are **peers in the navigation, not nested under one another**.
-Interventions (training, peer pairing, etc.) are the lever used to move
-people along Readiness and workflows through the pipeline — not a fourth
-peer workstream.
+Interventions are the lever that turns Readiness data into action — not a
+fourth peer workstream. A respondent's Pathway (§2.2) routes them into an
+Essentials program or straight into Role-Based, and Role-Based — augmenting
+a specific high-value workflow — is where the platform's actual ROI gets
+created (§2.5).
 
 ## 2.1 The First Person Framework (client's framework — grounds all product decisions)
 
@@ -29,8 +31,8 @@ Five stages, each starting with "I": **Identify → Inform → Invest → Inspir
 |---|---|---|
 | Identify | Assess needs, define AI Transformation Goals from use cases | Transformation Goals module, Readiness assessment |
 | Inform | Communicate what the business will do, clearly, without surprise | Workflows (the "action" being taken) |
-| Invest | Personalized, informed enablement of specific people | Readiness, role-based Interventions |
-| Inspire | Peer-to-peer, bottom-up sustainment ("casual collisions") | Interventions |
+| Invest | Personalized, informed enablement of specific people | Readiness-routed Interventions: Essentials (adoption) → Role-Based (ROI) — see §2.5 |
+| Inspire | Peer-to-peer, bottom-up sustainment, organization-wide, after Role-Based | Sustainment Sessions — see §2.5 |
 | Instill | Replace old processes with proven AI-enabled ones — **"pave the walking path"** — and measure it | Workflows (Bank/Scale stage), Nudges, backend integrations |
 
 **AI Transformation Statement recipe** (from the client's source deck, slide 18):
@@ -149,3 +151,46 @@ strong match, secondary = supporting), and those converge visually into a
 single claim. This is an honest pyramid — it only forms once a claim is
 chosen — rather than a fake mathematical rollup applied to the whole grid
 at rest.
+
+## 2.5 Interventions: Readiness-routed, Goal-customized, Role-Based is the destination
+
+**(Added 2026-11-29 — planning-stage model. None of the relationships below
+exist in the schema yet; Interventions has no admin UI at all today.)**
+Full diagram: `design/active/interventions-pathway-flow.html`.
+
+Readiness's Pathway output is the entry point into Interventions:
+
+| Pathway | Entry point | What happens there |
+|---|---|---|
+| AI Enabled | **Essentials** | Baseline `training_moment` / `casual_collision` programs. Measures **Adoption** — did the org start using AI at all, not which workflow or how much it's worth. A starting point, not a destination. |
+| AI Augmented / AI Superpowered | **Role-Based** (direct entry, skipping Essentials) | `role_based_training` programs. Augments a specific high-value Workflow (§2.3). Measures **ROI** — this is where the platform's actual ROI gets created. |
+
+**Essentials graduates into Role-Based — a pipeline stage, not a parallel
+track.** A low-Pathway-score respondent starts in Essentials and graduates
+into Role-Based; an Augmented/Superpowered respondent skips Essentials
+entirely. Everything upstream (pathway routing, Goal customization) exists
+to get someone into a Role-Based program augmenting a real workflow — a
+feature that doesn't serve that is probably out of scope for this model.
+
+**Transformation Goals customize both program types**, not just Role-Based:
+a Goal's category/statement shapes an Essentials program's adoption target
+and which workflow a Role-Based program augments.
+
+**ROI scope widens as the augmented workflow spreads** — individual →
+functional/departmental → organizational — tracking the Workflow lifecycle
+itself (`Piloting` = narrow, `Standard` = crossed the org-wide threshold).
+Currently an interpretation of Workflow adoption %, not a tracked field —
+see `references/open-decisions-and-artifacts.md`.
+
+**Sustainment Sessions run after Role-Based, organization-wide —
+deliberately not nested inside Essentials.** `sustainment_session` is a real
+`Intervention.type` value, but belongs to the *Inspire* stage (§2.1):
+peer-to-peer reinforcement once workflow augmentation is underway, org-wide
+— not a third Essentials activity.
+
+**Real in the schema today:** `interventions.type` includes
+`role_based_training`; `interventions.linked_workflow_ids` already lets a
+Role-Based Intervention hold several Workflows. **Not real:** no
+`linked_goal_id`; no "graduated from Essentials" field; no automatic
+Pathway → program-type routing; no Adoption-vs-ROI metric-type field; no
+explicit scope field.
