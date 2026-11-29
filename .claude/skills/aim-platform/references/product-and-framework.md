@@ -204,3 +204,55 @@ measurement this model needs, just not scoped to a Workflow/Goal yet.
 **Not real:** no `linked_goal_id` on `interventions`; no "graduated from
 Essentials" field; no automatic Pathway → program-type routing; no
 `linkedWorkflowId`/`linkedGoalId` on `Question`; no explicit scope field.
+
+## 2.6 Leader/Manager Track & Org Hierarchy
+
+**(Added 2026-11-29 — planning-stage, from a 7-step employee/leader journey
+audit. Nothing below exists in the schema yet.)**
+
+`manager` (§3) is the leader track — no new/higher role. "Functional area"
+and "department" are the same concept — org hierarchy is built on the
+existing `department` field, not a new table.
+
+**What's missing:** org hierarchy (no `manager_id`/reports-to on `profiles`
+at all); program enrollment (`program_enrollments`: respondent, program
+type, started/graduated timestamps, linked goal — makes Pathway-routing and
+Essentials→Role-Based graduation queryable); Workflow authorship + a
+"proposed, pending leader review" status (`owner` is free text today, no
+proposer FK); usage-attempt telemetry (`usageRate` is hand-typed, not real
+events); leader-initiated accelerant interventions (1:1s, showcases, demo
+days, hackathons — a third `Intervention.type` category, not Essentials or
+Role-Based); a leader decision log (shaped like `goal_review_entries` but
+with an achievement/outcome field it lacks); event-triggered Nudge
+scheduling tied to `program_enrollments` state changes, not calendar cadence.
+
+**Implied new features:** an Interventions admin UI split into org-admin
+config / Leader Dashboard ("my people") / workflow-proposal inbox; a leader
+notification feed (reuses the real `NotificationProvider` send mechanism,
+new trigger logic); a guided decision wizard; a goal-assignment UI.
+
+## 2.7 Multi-Tenancy & Compliance Posture (SOC 2 / ISO 27001 / GDPR)
+
+**(Added 2026-11-29 — architecture decision, not yet built. Today's actual
+deployment is one Supabase + Vercel project per client — not multi-tenant.)**
+
+**Decision: multi-tenant, not per-client infrastructure.** Every table
+(existing and every new one from §2.6) gets an `org_id` column, RLS-enforced,
+in one shared schema/codebase — per-client infrastructure doesn't scale as a
+sales motion, and logical tenant isolation via `org_id` + RLS is itself a
+standard, auditable SOC 2 control. **Data residency** stays solved at the
+deployment-region level (a second regional Supabase project when a client
+needs EU residency), not by giving every client their own project.
+
+**Compliance action items, independent of the tenancy build-out:**
+`Integration.accessToken`/`refreshToken` are plaintext today (flagged since
+build phase 6) — fix before any SOC 2 process starts; no general audit trail
+exists outside `goal_review_entries`/the leader decision log; each client
+needs a DPA + disclosed sub-processor list (Supabase, Vercel, Anthropic,
+Slack, Microsoft); no data retention/deletion policy exists yet for
+respondent-level behavioral data.
+
+**GDPR Article 22:** automated Pathway routing determines required training
+— exactly what Article 22 protects against when solely automated. Resolves
+the "is Pathway routing automatic" question: it isn't — a human (manager/
+leader) confirms it before an Intervention is created.

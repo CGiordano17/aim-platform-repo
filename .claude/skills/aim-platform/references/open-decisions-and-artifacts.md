@@ -37,9 +37,6 @@ into the PRD.
 - [ ] **(Added 2026-11-29, from §2.5)** How to represent "graduated from
       Essentials into Role-Based": a status field, a reference from the
       Role-Based row back to the Essentials row, or something else?
-- [ ] **(Added 2026-11-29, from §2.5)** Is Pathway → program-type routing
-      fully automatic, or does a human confirm it before an Intervention
-      gets created?
 - [ ] **(Added 2026-11-29, from §2.5)** Does the individual →
       functional/departmental → organizational ROI scope become an
       explicit tracked field, or stay a Dashboard-level interpretation of
@@ -53,6 +50,22 @@ into the PRD.
       comparison ride on the existing org-wide Take Assessment cycle, or
       does each Role-Based program get its own cycle keyed to enrollment
       date?
+- [x] **(Added 2026-11-29, from §2.6 audit)** Leader vs. Manager role.
+      **Resolved** — no new role; the existing `manager` role is the leader
+      track.
+- [x] **(Added 2026-11-29, from §2.6 audit)** Functional area vs.
+      department. **Resolved** — same concept; org hierarchy builds on the
+      existing `department` field, no new table.
+- [x] **(Added 2026-11-29, from §2.6 audit)** Single- vs. multi-tenant
+      architecture. **Resolved** — multi-tenant, `org_id`-scoped and
+      RLS-enforced, one shared schema; regional deployment reserved for
+      data-residency needs, not per-client. See §2.7 of the PRD for the
+      reasoning and the independent compliance action items (unencrypted
+      Integration tokens, no general audit trail, no DPA/sub-processor
+      list, no retention policy).
+- [x] **(Added 2026-11-29, from §2.5)** Is Pathway → program-type routing
+      fully automatic? **Resolved** — no, a human confirms it before an
+      Intervention is created; required for GDPR Article 22 compliance.
 
 **When one of these gets resolved:** update this list (checked off, with
 the decision noted) *and* the corresponding item in

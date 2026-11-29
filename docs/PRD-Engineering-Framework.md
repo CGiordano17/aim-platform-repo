@@ -134,6 +134,39 @@ Readiness (§2.2) doesn't just score people — its Pathway output is the entry 
 - Real: `interventions.type` already includes `role_based_training`; `interventions.linked_workflow_ids` already lets a Role-Based Intervention hold several Workflows; the Take Assessment pre/post question-and-scoring engine (§2.2) is real and already does exactly the kind of behavioral measurement this model needs — it just isn't scoped to a specific Workflow/Goal yet.
 - Not real: no `linked_goal_id` on `interventions` (needed for Goal customization of either program type); no field or status tracking "graduated from Essentials into Role-Based"; no automatic Pathway → program-type routing (today a human would read the Dashboard and decide manually); no `linkedWorkflowId`/`linkedGoalId` on `Question` (needed for Role-Based's purposeful, workflow-targeted questions) or a way to know which respondents are enrolled in which Role-Based program; no explicit individual/functional/organizational scope field.
 
+### 2.6 Leader/Manager Track & Org Hierarchy
+
+**(Added 2026-11-29 — planning-stage model, from a 7-step employee/leader journey audit. Nothing below exists in the schema yet; §2.5's Interventions has no admin UI at all today, and this track needs even more than that.)**
+
+The `manager` role (§3) is confirmed as the leader track — no separate or higher-tier role is being added; if a real need for one shows up later (e.g. an exec who should see org-wide rollups but not individual-level data a first-line manager can see), that's a scoping problem to solve within the existing role, not a new role. "Functional area" and "department" are the same concept, not two different scopes — org hierarchy is built on the existing `department` field, not a new table.
+
+**What this track needs that doesn't exist today:**
+- **Org hierarchy** — `profiles` has no `manager_id`/reports-to relationship at all; a leader can't be scoped to "my people" without one. Minimal fix: a self-referencing `manager_id` on `profiles`, scoped against the existing `department` field.
+- **Program enrollment** — a new `program_enrollments` table (`respondent_id`, `program_type: 'essentials'|'role_based'`, `started_at`, `graduated_at`, `linked_goal_id`) — makes §2.5's Pathway-routing and Essentials-graduates-into-Role-Based model queryable instead of conceptual.
+- **Workflow authorship + proposal status** — `Workflow.owner` (§4) is free text with no proposer distinction, and `status` has no "proposed, pending leader review" value — needs a real `profiles` FK and a new status, to distinguish a workflow a leader identified from one an employee proposed.
+- **Usage-attempt telemetry** — `Workflow.usageRate` (§4) is a number an admin types in by hand, not derived from real usage. "Leaders get notified of attempts/usage" needs an actual event log (e.g. `workflow_usage_events`), which doesn't exist and depends on which vendor eventually reports it (§2.4 Tier 2/3).
+- **Leader-initiated accelerant interventions** — 1:1s, showcases, demo days, hackathons don't fit the existing `Intervention.type` enum or the Essentials/Role-Based split; they're a third, leader-initiated category, distinct from both.
+- **Leader decision log** — a table shaped like `goal_review_entries` (§4) — append-only: `leader_id`, `decision_type`, `note`, linked workflow/goal/employee, `created_at` — but with an achievement/outcome field `goal_review_entries` doesn't have, since "formalize the science of these decisions" implies tracking whether the goal set was later hit, not just that a decision was logged.
+- **Event-triggered Nudge scheduling** — today's dispatcher (§6.3 step 8) checks a flat cadence against `lastDispatchedAt`. "Preset moments... in between or after adoption intervention programs" needs triggers tied to `program_enrollments` state changes, not just calendar time.
+
+**New features this implies, not yet built:** an Interventions admin UI split into three surfaces (org-admin config, a Leader Dashboard scoped to "my people," and a workflow-proposal inbox); a leader notification feed (reusing the real `NotificationProvider` send mechanism from §6.3 step 8, with new trigger logic); a guided decision wizard, so leaders get a structured decision point instead of raw numbers; a goal-assignment UI, attaching a specific Transformation Goal to a specific graduated employee.
+
+### 2.7 Multi-Tenancy & Compliance Posture (SOC 2 / ISO 27001 / GDPR)
+
+**(Added 2026-11-29 — architecture decision, not yet built. Today's actual deployment is one Supabase + Vercel project per client, confirmed during the first client's real deployment — not multi-tenant at all.)**
+
+**Decision: multi-tenant, not per-client infrastructure.** Every table — existing and every new one from §2.6 — gets an `org_id` column, enforced via RLS, inside one shared schema/codebase. A per-client Supabase project (today's actual model) doesn't scale as a sales motion: every new client means re-running every migration, re-configuring env vars, and separately SOC 2/ISO 27001-auditing a whole piece of infrastructure. Logical tenant isolation via `org_id` + RLS is itself a standard, auditable SOC 2 control — not a compliance compromise relative to physical separation.
+
+**Data residency stays solved at the deployment-region level, not the tenant level.** GDPR doesn't require one deployment per client — it requires EU client data to physically stay in the EU. That's satisfied by standing up a second regional instance of the same multi-tenant schema (e.g. an EU-region Supabase project alongside a US one) when a client actually needs it, and assigning that client's `org_id` to the right region — not by giving every client their own project by default.
+
+**Concrete compliance action items, independent of the multi-tenancy build-out:**
+- `Integration.accessToken`/`refreshToken` (§4) are plaintext today — flagged since build phase 6 (§6.3 step 6), and a real blocker before any SOC 2 process starts, not something to defer into it.
+- No general audit trail exists outside the one-off `goal_review_entries`/leader-decision-log pattern (§2.6) — SOC 2 wants access-control evidence across the app, not just one table.
+- Each client needs a DPA (Data Processing Agreement) and a disclosed sub-processor list (Supabase, Vercel, Anthropic, Slack, Microsoft) — contractual, not code, but should be tracked somewhere real rather than left implicit.
+- A data retention/deletion policy for respondent-level behavioral data doesn't exist yet — needs defining before it becomes a GDPR gap instead of a design choice.
+
+**GDPR Article 22 and Pathway routing:** automated Pathway routing (§2.2) determines what training someone is required to do — exactly the kind of automated, significant decision Article 22 protects against when it's made *solely* by algorithm. This resolves §7's "is Pathway routing fully automatic" question: it isn't, by design — a human (the person's manager/leader, §2.6) confirms it before an Intervention is created.
+
 ---
 
 ## 3. Information Architecture / Navigation
@@ -374,10 +407,13 @@ Flagged during design but not yet resolved — resolve before building the affec
 - [ ] Pyramid/rollup depth: fixed template (Use Case → Functional → Cross-Functional → Enterprise), or fully flexible levels an org defines themselves?
 - [ ] Role-based edit permissions for Workflows and Transformation Goals tabs (currently only view-access is role-gated in the nav; edit rights within those tabs are undefined).
 - [ ] **(Added 2026-11-29, from §2.5)** How to represent "graduated from Essentials into Role-Based": a status field, a reference from the Role-Based row back to the Essentials row, or something else?
-- [ ] **(Added 2026-11-29, from §2.5)** Is Pathway → program-type routing fully automatic, or does a human (manager/HR admin) confirm it before an Intervention gets created?
+- [x] **(Added 2026-11-29, from §2.5)** Is Pathway → program-type routing fully automatic, or does a human (manager/HR admin) confirm it before an Intervention gets created? **Resolved 2026-11-29, from §2.7** — a human confirms it. Required for GDPR Article 22 compliance (no solely-automated significant decision without human review) — see §2.7.
 - [ ] **(Added 2026-11-29, from §2.5)** Does the individual → functional/departmental → organizational ROI scope become an explicit tracked field (on the Goal, the Workflow, or the Intervention), or stay a Dashboard-level interpretation of Workflow adoption %?
 - [ ] **(Added 2026-11-29, from §2.5)** How do Role-Based "purposeful questions" get scoped to a specific workflow — a new `linkedWorkflowId`/`linkedGoalId` on `Question`, or reusing `dimension` with a workflow-specific naming convention? And how is "this respondent is enrolled in this Role-Based program" tracked, so only the right people get asked?
 - [ ] **(Added 2026-11-29, from §2.5)** Does Role-Based's pre/post comparison ride on the existing org-wide Take Assessment pre/post cycle, or does each Role-Based program get its own pre/post cycle keyed to when a person enrolled in it?
+- [x] **(Added 2026-11-29, from §2.6 audit)** Leader vs. Manager — is the leader track a new role? **Resolved 2026-11-29** — no, it's the existing `manager` role; revisit only if a real scoping need shows up (e.g. exec rollup without individual-level visibility).
+- [x] **(Added 2026-11-29, from §2.6 audit)** Functional area vs. department — same scope, or does one span multiple of the other? **Resolved 2026-11-29** — same concept; org hierarchy (§2.6) is built on the existing `department` field, no separate functional-area table.
+- [x] **(Added 2026-11-29, from §2.6 audit)** Single-tenant vs. multi-tenant architecture. **Resolved 2026-11-29, from §2.7** — multi-tenant, `org_id`-scoped and RLS-enforced, one shared schema/codebase; regional deployment (e.g. EU vs. US project) reserved for data-residency requirements, not provisioned per client. See §2.7 for the full reasoning and the compliance action items (unencrypted Integration tokens, no general audit trail, no DPA/sub-processor list, no data retention policy) that are independent of this build-out.
 
 ---
 
