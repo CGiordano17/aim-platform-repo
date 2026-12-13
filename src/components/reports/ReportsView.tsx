@@ -303,7 +303,11 @@ function IndividualReport({ respondents, selected, onSelect }: { respondents: Re
             <div className="font-mono text-[10px] text-hud-muted mb-1">OVERALL SCORE</div>
             <div className="flex items-baseline gap-2">
               <span className="text-[28px] font-light text-hud-text">{r.preScore?.overall.toFixed(2) ?? "—"}</span>
-              {r.postScore && <span className="text-base text-hud-green">→ {r.postScore.overall.toFixed(2)}</span>}
+              {r.postScore && (
+                <span className={`text-base ${r.postScore.overall >= (r.preScore?.overall ?? 0) ? "text-hud-green" : "text-hud-rose"}`}>
+                  → {r.postScore.overall.toFixed(2)}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -316,6 +320,7 @@ function IndividualReport({ respondents, selected, onSelect }: { respondents: Re
             { label: "Willingness", key: "willingness" as const, color: "#F0A94E" },
             { label: "Prep — Foundations", key: "prepFoundations" as const, color: "#7FE0A0" },
             { label: "Prep — Workflow", key: "prepWorkflow" as const, color: "#7FE0A0" },
+            { label: "Prep — Tech", key: "prepTech" as const, color: "#7FE0A0" },
           ].map((d) => (
             <ScoreBar key={d.label} label={d.label} pre={r.preScore?.[d.key] ?? 0} post={r.postScore?.[d.key]} color={d.color} />
           ))}

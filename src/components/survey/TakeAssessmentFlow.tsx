@@ -228,6 +228,7 @@ export function TakeAssessmentFlow({
           <ScoreBar label="Willingness" pre={result.scores.willingness} color="#F0A94E" />
           <ScoreBar label="Prep — Foundations" pre={result.scores.prepFoundations} color="#7FE0A0" />
           <ScoreBar label="Prep — Workflow" pre={result.scores.prepWorkflow} color="#7FE0A0" />
+          <ScoreBar label="Prep — Tech" pre={result.scores.prepTech} color="#7FE0A0" />
         </div>
       </div>
     );
