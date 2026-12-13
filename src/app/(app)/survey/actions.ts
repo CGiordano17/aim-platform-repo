@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { scoreTextAnswer } from "@/lib/anthropic";
-import { computeScoresFromAnswers, scoreToSegment, scoreToPathway, avg, type Answers, type Segment, type Pathway } from "@/lib/scoring";
+import { computeScoresFromAnswers, scoreToSegment, scoreToPathway, type Answers, type Segment, type Pathway } from "@/lib/scoring";
 import type { Question, DimensionScores } from "@/lib/types";
 
 export interface SubmitAssessmentInput {
@@ -58,11 +58,10 @@ export async function submitAssessment(input: SubmitAssessmentInput): Promise<Su
   // same ids, matching the fetched question set exactly.
   const scores = await computeScoresFromAnswers(input.answers, questions, scoreTextAnswer);
   const segment = scoreToSegment(scores.overall);
-  // Prep — Tech (incl. Prep — Tech — Agentic, scored as the same dimension)
-  // factors into Pathway routing alongside Foundations/Workflow, by explicit
-  // 2026-12-13 decision — see PRD §2.2.
-  const prepComposite = avg([scores.prepFoundations, scores.prepWorkflow, scores.prepTech].filter((v) => v > 0));
-  const pathway = scoreToPathway(scores.trust, prepComposite, scores.willingness);
+  // R1 (2026-12-13): routing uses the same `preparedness` category as
+  // `overall` and the Dashboard, not a separately-computed composite —
+  // see PRD §2.2 and src/lib/scoring.ts.
+  const pathway = scoreToPathway(scores.trust, scores.preparedness, scores.willingness);
 
   const { data: existing } = await supabase.from("respondents").select("id, completed_pre, completed_post").eq("profile_id", user.id).maybeSingle();
 

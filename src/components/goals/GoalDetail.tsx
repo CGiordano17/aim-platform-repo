@@ -29,7 +29,12 @@ export function GoalDetail({
         <h2 className="text-[18px] text-hud-text mb-2">{goal.title}</h2>
         <GoalStatement statement={goal.statement} />
         {goal.measures && <div className="font-mono text-[10px] text-hud-muted my-3">Measures: &ldquo;{goal.measures}&rdquo;</div>}
-        {goal.roiExample && <div className="text-[12px] italic text-hud-sub mb-4 leading-relaxed">&ldquo;{goal.roiExample}&rdquo;</div>}
+        {goal.roiExample && (
+          <div className="mb-4">
+            <div className="font-mono text-[9px] uppercase tracking-wide text-hud-muted mb-1">Illustrative example — not a recorded result</div>
+            <div className="text-[12px] italic text-hud-sub leading-relaxed">&ldquo;{goal.roiExample}&rdquo;</div>
+          </div>
+        )}
         <div className="flex gap-2 flex-wrap mb-4">
           <span className="font-mono text-[9px] uppercase px-2.5 py-1 border" style={{ color: cat.color, borderColor: cat.color }}>
             {cat.name}

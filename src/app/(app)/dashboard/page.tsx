@@ -42,7 +42,7 @@ export default async function DashboardPage() {
   const dims = [
     { label: "Trust", key: "trust" as const, color: "#5EE6FF" },
     { label: "Willingness", key: "willingness" as const, color: "#F0A94E" },
-    { label: "Preparedness", key: "prepFoundations" as const, color: "#7FE0A0" },
+    { label: "Preparedness", key: "preparedness" as const, color: "#7FE0A0" },
   ];
 
   return (

@@ -30,10 +30,14 @@ tracking, neither of which exist. Don't add either speculatively; see §7.
 ### Respondent
 ```
 { id, name, department, role, level,
-  preScore: { trust, willingness, prepFoundations, prepWorkflow, prepTech, overall, custom?: {} },
+  preScore: { trust, willingness, prepFoundations, prepWorkflow, prepTech, preparedness, overall, custom?: {} },
   postScore?: (same shape),
   preSegment, postSegment?, pathway, completedPre, completedPost }
 ```
+`preparedness` added 2026-12-13 (R1, equal-weighted mean of the three
+sub-areas regardless of question count) — `overall` and Pathway routing
+use it, not the sub-areas directly. JSONB column, no migration needed;
+historical respondents weren't retroactively recomputed.
 
 ### Workflow
 ```

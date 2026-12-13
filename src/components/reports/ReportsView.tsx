@@ -318,12 +318,22 @@ function IndividualReport({ respondents, selected, onSelect }: { respondents: Re
           {[
             { label: "Trust", key: "trust" as const, color: "#5EE6FF" },
             { label: "Willingness", key: "willingness" as const, color: "#F0A94E" },
-            { label: "Prep — Foundations", key: "prepFoundations" as const, color: "#7FE0A0" },
-            { label: "Prep — Workflow", key: "prepWorkflow" as const, color: "#7FE0A0" },
-            { label: "Prep — Tech", key: "prepTech" as const, color: "#7FE0A0" },
+            { label: "Preparedness", key: "preparedness" as const, color: "#7FE0A0" },
           ].map((d) => (
             <ScoreBar key={d.label} label={d.label} pre={r.preScore?.[d.key] ?? 0} post={r.postScore?.[d.key]} color={d.color} />
           ))}
+        </div>
+        <div className="mt-2 pt-4 border-t border-hud-line">
+          <div className="font-mono text-[10px] text-hud-muted mb-3 uppercase tracking-wide">Preparedness — Sub-Areas</div>
+          <div className="grid grid-cols-2 gap-x-10">
+            {[
+              { label: "Prep — Foundations", key: "prepFoundations" as const, color: "#7FE0A0" },
+              { label: "Prep — Workflow", key: "prepWorkflow" as const, color: "#7FE0A0" },
+              { label: "Prep — Tech", key: "prepTech" as const, color: "#7FE0A0" },
+            ].map((d) => (
+              <ScoreBar key={d.label} label={d.label} pre={r.preScore?.[d.key] ?? 0} post={r.postScore?.[d.key]} color={d.color} />
+            ))}
+          </div>
         </div>
         {customKeys.length > 0 && (
           <div className="mt-2 pt-4 border-t border-hud-line">

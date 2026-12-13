@@ -66,6 +66,29 @@ into the PRD.
 - [x] **(Added 2026-11-29, from §2.5)** Is Pathway → program-type routing
       fully automatic? **Resolved** — no, a human confirms it before an
       Intervention is created; required for GDPR Article 22 compliance.
+- [x] **(Added 2026-12-13, owner decision R1)** How should Preparedness
+      aggregate Foundations/Workflow/Tech, given very different question
+      counts? **Resolved** — equal weight per sub-area, not per question.
+- [ ] **(Added 2026-12-13, owner decision R2)** Adopter segment must come
+      from Trust/Willingness/Preparedness with Trust+Willingness as a
+      ceiling, not a flat threshold on `overall`. Not yet implemented — a
+      draft rule exists in `ADOPTER_MAPPING_PROPOSAL.md` (user-testing-machine
+      repo, not yet reviewed here). Blocks AI Champions eligibility.
+- [x] **(Added 2026-12-13, N4/N5/N6 — user-testing-machine findings)**
+      Prep — Tech not shown in UI; goals UPDATE policy had no role check;
+      seeded `roiExample` read as real results. **All resolved** — added
+      to completion screen/Reports, restricted to admins
+      (`0007_goals_update_admin_only.sql`), labeled "illustrative."
+- [ ] **(Added 2026-12-13, owner decisions R3/R5, goal-library governance,
+      program catalog, Kirkpatrick ROI tracking)** Several large,
+      not-yet-built initiatives — see PRD §7 for the full list with source
+      documents: usage-frequency moving to a new ROI-enrollment phase;
+      People-Leader write access to Workflows; per-goal ownership on the
+      goal library; a full program-enrollment + Kirkpatrick Level 1–4
+      check-in system; a configurable 5-program catalog (Leaders/Champions/
+      Superpowered/Augmented/Enabled) with a cohort-recommendation engine
+      and 8 of its own open questions; a tracking shape for AI Champions'
+      peer-adoption ladder. None block fixes already shipped.
 
 **When one of these gets resolved:** update this list (checked off, with
 the decision noted) *and* the corresponding item in

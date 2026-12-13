@@ -31,6 +31,11 @@ export interface DimensionScores {
   prepFoundations: number;
   prepWorkflow: number;
   prepTech: number;
+  // Added 2026-12-13 (R1): the one Preparedness category — equal-weighted
+  // mean of the three sub-areas above, regardless of each one's question
+  // count. `overall` and Pathway routing use this, not the sub-areas
+  // directly — see src/lib/scoring.ts.
+  preparedness: number;
   overall: number;
   custom?: Record<string, number>;
 }

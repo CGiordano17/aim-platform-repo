@@ -226,9 +226,13 @@ export function TakeAssessmentFlow({
           <SectionLabel>Your Dimension Scores</SectionLabel>
           <ScoreBar label="Trust" pre={result.scores.trust} color="#5EE6FF" />
           <ScoreBar label="Willingness" pre={result.scores.willingness} color="#F0A94E" />
-          <ScoreBar label="Prep — Foundations" pre={result.scores.prepFoundations} color="#7FE0A0" />
-          <ScoreBar label="Prep — Workflow" pre={result.scores.prepWorkflow} color="#7FE0A0" />
-          <ScoreBar label="Prep — Tech" pre={result.scores.prepTech} color="#7FE0A0" />
+          <ScoreBar label="Preparedness" pre={result.scores.preparedness} color="#7FE0A0" />
+          <div className="mt-2 pt-4 border-t border-hud-line">
+            <div className="font-mono text-[10px] text-hud-muted mb-3 uppercase tracking-wide">Preparedness — Sub-Areas</div>
+            <ScoreBar label="Prep — Foundations" pre={result.scores.prepFoundations} color="#7FE0A0" />
+            <ScoreBar label="Prep — Workflow" pre={result.scores.prepWorkflow} color="#7FE0A0" />
+            <ScoreBar label="Prep — Tech" pre={result.scores.prepTech} color="#7FE0A0" />
+          </div>
         </div>
       </div>
     );

@@ -61,19 +61,22 @@ Population distribution across 5 segments, standard Rogers percentages:
 | Early adopters | 13.5% | 3.7 – 4.2 |
 | Innovators | 2.5% | 4.3 – 5.0 |
 
-**Dimension scores** (per respondent): Trust, Willingness, Prep —
-Foundations, Prep — Workflow, Prep — Tech. `overall` = average of all
-populated dimension scores including any custom dimensions.
+**Dimension scores** (per respondent): Trust, Willingness, Preparedness.
+Preparedness has three sub-areas (Foundations, Workflow, Tech) shown as
+detail, not separate top-level categories. `overall` = average of Trust,
+Willingness, and Preparedness, plus any custom dimensions.
 
-**(Updated 2026-12-13.)** Prep — Tech is now real: 19 questions
-(`AIMPT01`–`09`, `AIMPTA01`–`13` — the latter "Prep — Tech — Agentic" on
-the client's list, scored as the *same* dimension, not split out). Before
-this, Prep — Tech always fell back to a synthetic average of the other two
-Prep dimensions, which also skewed `overall` — this is what
-user-testing-machine's QA finding **C2** turned out to be. Two
-questions that were live before (`AIMPC01`, `AIMPW09`) weren't on the
-client's authoritative list and were removed. "Prep" in the Pathway table
-below now includes Tech — see that table's note.
+**(Updated 2026-12-13, twice.)** First: Prep — Tech was added as a real,
+measured dimension — 19 questions (`AIMPT01`–`09`, `AIMPTA01`–`13`, the
+latter "Agentic," scored as the same dimension). That made `overall` a
+genuine 5-way mean, which made the real problem (Preparedness dominating
+`overall`) *worse* — 3 of 5 terms, 60% weight. **Second, same day (owner
+decision R1):** exactly three top-level categories. `preparedness` is the
+equal-weighted mean of the three sub-areas *regardless of question count*
+(Foundations 13, Workflow 7, Tech 19 — pooling all 39 Prep questions
+directly would let Tech dominate Preparedness itself). `overall` = mean of
+Trust, Willingness, `preparedness` (plus customs). Sub-areas are still
+stored and shown as detail.
 
 **Pathway placement** (training track), derived from trust/prep/willingness:
 
@@ -83,11 +86,15 @@ below now includes Tech — see that table's note.
 | AI Augmented | 3.1–4.0 | 2.6–3.9 | 3.1–4.0 | Early majority + Early adopters |
 | AI Superpowered | ≥ 4.1 | ≥ 4.0 | ≥ 4.1 | Innovators + Early adopters |
 
-**(Updated 2026-12-13.)** "Prep" is now the average of Foundations,
-Workflow, **and Prep — Tech** — by explicit decision, now that Tech is a
-real measured dimension. Real behavior change: Tech's questions are
-deliberately advanced, so most respondents score low on them, pulling the
-Prep composite down and routing more people toward Essentials than before.
+**(Updated 2026-12-13, R1.)** "Prep" here is exactly the `preparedness`
+category above — the same value used in `overall` and the Dashboard, not a
+separately-computed composite.
+
+**Still open (R2):** the adopter *segment* (Rogers-curve label) still
+thresholds `overall` directly — flagged as wrong by the owner ("Trust and
+Willingness set the ceiling; skill alone never makes an advanced adopter").
+Not yet implemented; blocks AI Champions eligibility in the new program
+catalog (see below) — don't gate Champions on current segment logic.
 
 **Dimension-to-score-bucket resolution:** questions map to a scoring bucket
 via `canonicalDimensionKey(dimensionText)` — a keyword match (contains

@@ -78,13 +78,22 @@ export async function computeScoresFromAnswers(
     custom[k.slice(7)] = round1(avg(buckets[k]));
   });
 
-  const allDimValues = [trust, willingness, prepFoundations, prepWorkflow, prepTech, ...customKeys.map((k) => avg(buckets[k]))].filter((v) => v > 0);
+  // R1 (2026-12-13): exactly three top-level categories — Trust,
+  // Willingness, Preparedness. Preparedness is an equal-weighted mean of
+  // its three sub-areas regardless of how many questions each one has
+  // (Foundations 13, Workflow 7, Tech 19) — a straight pooled mean of all
+  // Prep questions would let Tech's larger question count dominate.
+  // `overall` is the mean of the three categories (plus any custom
+  // dimensions, same as before) — not a 5-way mean of the sub-areas.
+  const preparedness = avg([prepFoundations, prepWorkflow, prepTech].filter((v) => v > 0));
+  const allDimValues = [trust, willingness, preparedness, ...customKeys.map((k) => avg(buckets[k]))].filter((v) => v > 0);
   const overall = round2(avg(allDimValues));
 
   return {
     trust: round1(trust),
     willingness: round1(willingness),
     prepFoundations: round1(prepFoundations),
+    preparedness: round1(preparedness),
     prepWorkflow: round1(prepWorkflow),
     prepTech: round1(prepTech),
     overall,
