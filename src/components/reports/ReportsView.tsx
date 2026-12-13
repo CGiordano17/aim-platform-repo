@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Respondent } from "@/lib/types";
-import { avg, SEGMENT_META, PATHWAY_META, type Segment } from "@/lib/scoring";
+import { avg, formatSignedDelta, SEGMENT_META, PATHWAY_META, type Segment } from "@/lib/scoring";
 import { AdoptionCurve } from "@/components/shared/AdoptionCurve";
 import { StatCard, SectionLabel, DistributionBar, ScoreBar } from "@/components/shared/ui";
 
@@ -67,8 +67,9 @@ export function ReportsView({ respondents }: { respondents: Respondent[] }) {
             <StatCard label="Top Segment" value={SEGMENT_META[topSeg[0] as Segment].label} sub={`${Math.round((topSeg[1] / respondents.length) * 100)}% of respondents`} />
             <StatCard
               label="Post Uplift"
-              value={postAvg ? `+${(postAvg - preAvg).toFixed(2)}` : "—"}
-              delta={postAvg ? `${(((postAvg - preAvg) / preAvg) * 100).toFixed(1)}% improvement` : undefined}
+              value={postAvg ? formatSignedDelta(postAvg - preAvg) : "—"}
+              delta={postAvg ? `${formatSignedDelta(((postAvg - preAvg) / preAvg) * 100, 1)}% ${postAvg >= preAvg ? "improvement" : "decline"}` : undefined}
+              trend={postAvg >= preAvg ? "up" : "down"}
               sub="pre → post delta"
             />
             <StatCard label="Superpowered" value={`${superpoweredPct}%`} sub="eligible for advanced track" />
@@ -168,7 +169,12 @@ function DeptReport({
       </div>
       <div className="grid grid-cols-3 gap-px mb-px bg-hud-line">
         <StatCard label="Dept Avg Pre" value={dPreAvg.toFixed(2)} />
-        <StatCard label="Dept Avg Post" value={dPostAvg ? dPostAvg.toFixed(2) : "—"} delta={dPostAvg ? `+${(dPostAvg - dPreAvg).toFixed(2)} uplift` : undefined} />
+        <StatCard
+          label="Dept Avg Post"
+          value={dPostAvg ? dPostAvg.toFixed(2) : "—"}
+          delta={dPostAvg ? `${formatSignedDelta(dPostAvg - dPreAvg)} ${dPostAvg >= dPreAvg ? "uplift" : "decline"}` : undefined}
+          trend={dPostAvg >= dPreAvg ? "up" : "down"}
+        />
         <StatCard label="Respondents" value={String(deptR.length)} sub={`${postComplete.length} post complete`} />
       </div>
       <div className="bg-hud-panel p-7 border border-hud-line mb-px">
@@ -209,8 +215,11 @@ function DeptReport({
                 </td>
                 <td className="px-4 py-3 text-[13px] text-hud-text">{r.preScore?.overall.toFixed(2) ?? "—"}</td>
                 <td className="px-4 py-3 text-[13px] text-hud-text">{r.postScore ? r.postScore.overall.toFixed(2) : "—"}</td>
-                <td className="px-4 py-3 text-[13px]" style={{ color: r.postScore ? "#7FE0A0" : "#6E8790" }}>
-                  {r.postScore && r.preScore ? `+${(r.postScore.overall - r.preScore.overall).toFixed(2)}` : "—"}
+                <td
+                  className="px-4 py-3 text-[13px]"
+                  style={{ color: !r.postScore ? "#6E8790" : r.postScore.overall >= (r.preScore?.overall ?? 0) ? "#7FE0A0" : "#F08FB0" }}
+                >
+                  {r.postScore && r.preScore ? formatSignedDelta(r.postScore.overall - r.preScore.overall) : "—"}
                 </td>
                 <td className="px-4 py-3">
                   {r.pathway && (

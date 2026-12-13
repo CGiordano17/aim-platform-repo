@@ -8,6 +8,12 @@ export const avg = (arr: number[]) => (arr && arr.length ? arr.reduce((a, b) => 
 export const round1 = (n: number) => Math.round(n * 10) / 10;
 export const round2 = (n: number) => Math.round(n * 100) / 100;
 
+// Sign-aware delta formatting — `n.toFixed()` already prefixes negatives
+// with "-", so only the positive case needs an explicit "+". Call sites
+// used to hardcode "+" unconditionally, which rendered declines as
+// "+-0.60" (flagged 2026-12-13 by the user-testing-machine QA pass).
+export const formatSignedDelta = (n: number, digits = 2) => `${n >= 0 ? "+" : ""}${n.toFixed(digits)}`;
+
 // Resolves a question's free-text dimension label to a stable scoring bucket
 // by keyword match rather than exact string equality — renaming a dimension
 // doesn't silently break scoring, and a genuinely new dimension becomes a

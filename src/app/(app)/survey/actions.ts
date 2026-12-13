@@ -58,7 +58,10 @@ export async function submitAssessment(input: SubmitAssessmentInput): Promise<Su
   // same ids, matching the fetched question set exactly.
   const scores = await computeScoresFromAnswers(input.answers, questions, scoreTextAnswer);
   const segment = scoreToSegment(scores.overall);
-  const prepComposite = avg([scores.prepFoundations, scores.prepWorkflow].filter((v) => v > 0));
+  // Prep — Tech (incl. Prep — Tech — Agentic, scored as the same dimension)
+  // factors into Pathway routing alongside Foundations/Workflow, by explicit
+  // 2026-12-13 decision — see PRD §2.2.
+  const prepComposite = avg([scores.prepFoundations, scores.prepWorkflow, scores.prepTech].filter((v) => v > 0));
   const pathway = scoreToPathway(scores.trust, prepComposite, scores.willingness);
 
   const { data: existing } = await supabase.from("respondents").select("id, completed_pre, completed_post").eq("profile_id", user.id).maybeSingle();

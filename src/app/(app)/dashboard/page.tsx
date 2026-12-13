@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { mapRespondentRow } from "@/lib/respondents";
-import { avg, SEGMENT_META, PATHWAY_META, type Segment, type Pathway } from "@/lib/scoring";
+import { avg, formatSignedDelta, SEGMENT_META, PATHWAY_META, type Segment, type Pathway } from "@/lib/scoring";
 import { AdoptionCurve3D } from "@/components/shared/AdoptionCurve3D";
 import { StatCard, SectionLabel, ScoreBar } from "@/components/shared/ui";
 import { NudgesForYou } from "@/components/nudges/NudgesForYou";
@@ -73,8 +73,9 @@ export default async function DashboardPage() {
             <StatCard label="Avg Pre Score" value={preAvg ? preAvg.toFixed(2) : "—"} sub="across all dimensions" />
             <StatCard
               label="Avg Uplift"
-              value={postAvg ? `+${(postAvg - preAvg).toFixed(2)}` : "—"}
-              delta={postAvg ? `${(((postAvg - preAvg) / preAvg) * 100).toFixed(1)}% improvement` : undefined}
+              value={postAvg ? formatSignedDelta(postAvg - preAvg) : "—"}
+              delta={postAvg ? `${formatSignedDelta(((postAvg - preAvg) / preAvg) * 100, 1)}% ${postAvg >= preAvg ? "improvement" : "decline"}` : undefined}
+              trend={postAvg >= preAvg ? "up" : "down"}
               sub="pre → post delta"
             />
           </div>

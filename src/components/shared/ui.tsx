@@ -2,17 +2,21 @@
 // Assessment — ported from prototype/App.jsx's StatCard/SectionLabel/
 // ScoreBar/DistributionBar, restyled to the dark HUD palette (PRD §5).
 
+import { formatSignedDelta } from "@/lib/scoring";
+
 export function StatCard({
   label,
   value,
   sub,
   delta,
+  trend = "up",
   featured = false,
 }: {
   label: string;
   value: string;
   sub?: string;
   delta?: string;
+  trend?: "up" | "down";
   featured?: boolean;
 }) {
   return (
@@ -21,7 +25,7 @@ export function StatCard({
       <div className={featured ? "font-display text-[46px] font-normal text-hud-text leading-none tracking-tight" : "text-[32px] font-light text-hud-text leading-none tracking-tight"}>
         {value}
       </div>
-      {delta && <div className="text-xs text-hud-green mt-1.5">{delta}</div>}
+      {delta && <div className={`text-xs mt-1.5 ${trend === "down" ? "text-hud-rose" : "text-hud-green"}`}>{delta}</div>}
       {sub && <div className="text-[11px] text-hud-muted mt-1.5">{sub}</div>}
     </div>
   );
@@ -39,8 +43,8 @@ export function ScoreBar({ label, pre, post, color }: { label: string; pre: numb
         <div className="flex gap-3 items-baseline">
           <span className="text-[13px] font-semibold text-hud-text">{pre.toFixed(1)}</span>
           {post != null && post > 0 && (
-            <span className="text-[13px] font-semibold text-hud-green">
-              → {post.toFixed(1)} <span className="text-[11px] text-hud-green">(+{(post - pre).toFixed(1)})</span>
+            <span className={`text-[13px] font-semibold ${post >= pre ? "text-hud-green" : "text-hud-rose"}`}>
+              → {post.toFixed(1)} <span className={`text-[11px] ${post >= pre ? "text-hud-green" : "text-hud-rose"}`}>({formatSignedDelta(post - pre, 1)})</span>
             </span>
           )}
         </div>

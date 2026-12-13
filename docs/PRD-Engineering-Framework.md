@@ -54,7 +54,9 @@ Population distribution across 5 segments, standard Rogers percentages:
 | Early adopters | 13.5% | 3.7 – 4.2 |
 | Innovators | 2.5% | 4.3 – 5.0 |
 
-**Dimension scores** (per respondent): Trust, Willingness, Prep — Foundations, Prep — Workflow, Prep — Tech (approximated as avg of the two Prep dimensions unless a real "Prep — Tech" question dimension exists). `overall` = average of all populated dimension scores including any custom dimensions.
+**Dimension scores** (per respondent): Trust, Willingness, Prep — Foundations, Prep — Workflow, Prep — Tech. `overall` = average of all populated dimension scores including any custom dimensions.
+
+**(Updated 2026-12-13.)** Prep — Tech is now a real, measured dimension — 19 questions (`AIMPT01`–`09`, `AIMPTA01`–`13`), added after the client's authoritative question list surfaced a gap: the live assessment only ever asked Trust/Willingness/Foundations/Workflow, so Prep — Tech always fell back to a synthetic average of the other two Prep dimensions, which also silently skewed `overall` (this is what the user-testing-machine QA project's finding **C2**, "overall ≠ mean of displayed dimensions," turned out to be). "Prep — Tech — Agentic" (agent-building/oversight skill) is on the client's list as a related but distinct set of questions — scored as the *same* `Prep — Tech` dimension, not split out, by explicit decision. Two questions that were live before this pass (`AIMPC01`, `AIMPW09`) weren't on the client's list and were removed. Fallback synthesis in `computeScoresFromAnswers` (`src/lib/scoring.ts`) is left in place as a safety net for historical respondents who were never asked the new Tech questions — it just never fires for new submissions anymore.
 
 **Pathway placement** (training track), derived from trust/prep/willingness:
 
@@ -63,6 +65,8 @@ Population distribution across 5 segments, standard Rogers percentages:
 | AI Enabled | ≤ 3.0 | ≤ 2.5 | ≤ 3.0 | Late majority + Laggards |
 | AI Augmented | 3.1–4.0 | 2.6–3.9 | 3.1–4.0 | Early majority + Early adopters |
 | AI Superpowered | ≥ 4.1 | ≥ 4.0 | ≥ 4.1 | Innovators + Early adopters |
+
+**(Updated 2026-12-13.)** "Prep" here is the average of Prep — Foundations, Prep — Workflow, **and now Prep — Tech** — by explicit decision, now that Prep — Tech is a real measured dimension rather than a synthetic fallback (see above). This is a real behavior change, not just a bug fix: Prep — Tech's questions are deliberately advanced (ML engineering, agent architecture), so most respondents will score low on them, which pulls the Prep composite down and routes more people toward Essentials than before this change.
 
 **Dimension-to-score-bucket resolution:** questions map to a scoring bucket via `canonicalDimensionKey(dimensionText)` — a keyword match (contains "trust" → trust, "willing" → willingness, etc.), **not** exact string equality. This means renaming a dimension's display label doesn't silently break scoring; a genuinely new/unmapped dimension becomes a visible `custom:*` bucket that still counts toward `overall`, flagged in the Assessment Builder UI rather than silently dropped.
 

@@ -62,10 +62,18 @@ Population distribution across 5 segments, standard Rogers percentages:
 | Innovators | 2.5% | 4.3 – 5.0 |
 
 **Dimension scores** (per respondent): Trust, Willingness, Prep —
-Foundations, Prep — Workflow, Prep — Tech (approximated as avg of the two
-Prep dimensions unless a real "Prep — Tech" question dimension exists).
-`overall` = average of all populated dimension scores including any custom
-dimensions.
+Foundations, Prep — Workflow, Prep — Tech. `overall` = average of all
+populated dimension scores including any custom dimensions.
+
+**(Updated 2026-12-13.)** Prep — Tech is now real: 19 questions
+(`AIMPT01`–`09`, `AIMPTA01`–`13` — the latter "Prep — Tech — Agentic" on
+the client's list, scored as the *same* dimension, not split out). Before
+this, Prep — Tech always fell back to a synthetic average of the other two
+Prep dimensions, which also skewed `overall` — this is what
+user-testing-machine's QA finding **C2** turned out to be. Two
+questions that were live before (`AIMPC01`, `AIMPW09`) weren't on the
+client's authoritative list and were removed. "Prep" in the Pathway table
+below now includes Tech — see that table's note.
 
 **Pathway placement** (training track), derived from trust/prep/willingness:
 
@@ -74,6 +82,12 @@ dimensions.
 | AI Enabled | ≤ 3.0 | ≤ 2.5 | ≤ 3.0 | Late majority + Laggards |
 | AI Augmented | 3.1–4.0 | 2.6–3.9 | 3.1–4.0 | Early majority + Early adopters |
 | AI Superpowered | ≥ 4.1 | ≥ 4.0 | ≥ 4.1 | Innovators + Early adopters |
+
+**(Updated 2026-12-13.)** "Prep" is now the average of Foundations,
+Workflow, **and Prep — Tech** — by explicit decision, now that Tech is a
+real measured dimension. Real behavior change: Tech's questions are
+deliberately advanced, so most respondents score low on them, pulling the
+Prep composite down and routing more people toward Essentials than before.
 
 **Dimension-to-score-bucket resolution:** questions map to a scoring bucket
 via `canonicalDimensionKey(dimensionText)` — a keyword match (contains
